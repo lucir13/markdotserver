@@ -8,7 +8,8 @@ step, database or generated site, and the server never modifies the documentatio
 directory.
 
 [![CI](https://github.com/lucir13/markdotserver/actions/workflows/ci.yml/badge.svg)](https://github.com/lucir13/markdotserver/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/markdotserver.svg)](https://pypi.org/project/markdotserver/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/lucir13/markdotserver/blob/main/LICENSE)
 
 ## Features
 
@@ -33,11 +34,10 @@ directory.
 - Bounded caching for the directory tree and rendered diagrams, and a dedicated
   worker pool so slow documents cannot stall the rest of the server.
 
-## Requirements
+## Install
 
-- Python 3.12 or newer
-- Graphviz with the `dot` executable on `PATH`
-- A modern browser
+`markdotserver` requires Python 3.12 or newer, Graphviz with the `dot` executable on
+`PATH`, and a modern browser.
 
 Install Graphviz first, for example:
 
@@ -54,27 +54,31 @@ brew install graphviz
 
 Verify it with `dot -V`.
 
+Then install the viewer from PyPI:
+
+```bash
+python -m pip install markdotserver
+```
+
+Verify the installation:
+
+```bash
+markdotserver --version
+```
+
 ## Quick start
 
-From the repository root:
+Point the server at an existing documentation directory:
 
 ```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e .
-python -m markdotserver --root examples --port 8765
+markdotserver --root /path/to/docs
 ```
 
-Open <http://127.0.0.1:8765/>. The server redirects to `examples/README.md`.
+Open <http://127.0.0.1:8000/>. The root must already exist and be readable. If it
+contains `README.md`, `readme.md`, `index.md` or `INDEX.md`, `/` redirects to that
+document; otherwise a welcome page is shown.
 
-To serve your own documentation:
-
-```bash
-python -m markdotserver --root /path/to/docs
-```
-
-Useful options:
+## Command-line options
 
 ```text
 --root DIRECTORY                  documentation root (default: current directory)
@@ -94,9 +98,19 @@ Useful options:
 --version                         print the version
 ```
 
-The root must already exist and be readable. If it contains `README.md`,
-`readme.md`, `index.md` or `INDEX.md`, `/` redirects to that document; otherwise a
-welcome page is shown.
+## From a source checkout
+
+From the repository root:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e .
+python -m markdotserver --root examples --port 8765
+```
+
+Open <http://127.0.0.1:8765/>. The server redirects to `examples/README.md`.
 
 ## Supported formats
 
@@ -138,7 +152,7 @@ Keep the default loopback bind and forward the port over SSH:
 
 ```bash
 # On the server
-python -m markdotserver --root /srv/docs --port 8765
+markdotserver --root /srv/docs --port 8765
 
 # On the client
 ssh -L 8765:127.0.0.1:8765 user@server.example.com
@@ -166,7 +180,8 @@ Then open <http://127.0.0.1:8765/> locally.
   networks.
 
 **Graphviz is not a sandbox.** DOT files must be trusted; malicious graphs can still
-consume resources or exploit Graphviz bugs. See [Security](docs/security.md).
+consume resources or exploit Graphviz bugs. See
+[Security](https://github.com/lucir13/markdotserver/blob/main/docs/security.md).
 
 ## Testing
 
@@ -190,27 +205,31 @@ manually against `examples/`.
 
 ## Documentation
 
-- [Documentation index](docs/index.md)
-- [Installation](docs/installation.md)
-- [Usage](docs/usage.md)
-- [Supported formats](docs/formats.md)
-- [Architecture](docs/architecture.md)
-- [Security](docs/security.md)
-- [Testing](docs/testing.md)
-- [Limitations](docs/limitations.md)
-- [Detailed design](docs/design.md)
-- [Security policy](SECURITY.md)
-- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Documentation index](https://github.com/lucir13/markdotserver/blob/main/docs/index.md)
+- [Installation](https://github.com/lucir13/markdotserver/blob/main/docs/installation.md)
+- [Usage](https://github.com/lucir13/markdotserver/blob/main/docs/usage.md)
+- [Supported formats](https://github.com/lucir13/markdotserver/blob/main/docs/formats.md)
+- [Architecture](https://github.com/lucir13/markdotserver/blob/main/docs/architecture.md)
+- [Security](https://github.com/lucir13/markdotserver/blob/main/docs/security.md)
+- [Testing](https://github.com/lucir13/markdotserver/blob/main/docs/testing.md)
+- [Limitations](https://github.com/lucir13/markdotserver/blob/main/docs/limitations.md)
+- [Detailed design](https://github.com/lucir13/markdotserver/blob/main/docs/design.md)
+- [Changelog](https://github.com/lucir13/markdotserver/blob/main/CHANGELOG.md)
+- [Security policy](https://github.com/lucir13/markdotserver/blob/main/SECURITY.md)
+- [Third-party notices](https://github.com/lucir13/markdotserver/blob/main/THIRD_PARTY_NOTICES.md)
 
 ## Project status
 
 The project is feature-complete: package scaffolding, configuration and path
 confinement, Graphviz and Markdown rendering, the HTTP interface, the two-pane
 interface, the example tree, complete documentation, hardening and acceptance
-verification are all in place. See the [detailed design](docs/design.md) for the
-architecture and implementation decisions.
+verification are all in place. Releases are published on
+[PyPI](https://pypi.org/project/markdotserver/). See the
+[detailed design](https://github.com/lucir13/markdotserver/blob/main/docs/design.md)
+for the architecture and implementation decisions.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). Reuse and redistribution are permitted provided the
+MIT. See [LICENSE](https://github.com/lucir13/markdotserver/blob/main/LICENSE). Reuse
+and redistribution are permitted provided the
 copyright notice and permission notice in that file are retained with the software.

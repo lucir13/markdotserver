@@ -52,9 +52,10 @@ dot -V
 If `dot` is missing, the server still starts, but Graphviz documents and embedded DOT
 fences return an error explaining that Graphviz is unavailable.
 
-## Create a virtual environment
+## Install from PyPI
 
-From the repository root:
+A virtual environment keeps the viewer and its dependencies separate from the rest of
+the system. From any directory:
 
 ```bash
 python3.12 -m venv .venv
@@ -68,16 +69,13 @@ On Windows, activate with:
 .venv\Scripts\activate
 ```
 
-## Install the package
-
-The project uses a `src/` layout and an editable install:
+Install the published package:
 
 ```bash
-python -m pip install -e .
+python -m pip install markdotserver
 ```
 
-`pyproject.toml` declares the runtime dependencies directly. Installing the viewer
-installs exactly:
+The command installs the runtime dependencies declared in `pyproject.toml`:
 
 - `fastapi`
 - `uvicorn`
@@ -86,6 +84,18 @@ installs exactly:
 - `markdown-it-py`
 - `mdit-py-plugins` (task lists)
 - `pygments`
+
+To upgrade an existing installation, run the same command again.
+
+## Install from a source checkout
+
+Contributors and anyone testing unreleased changes install the project in editable
+mode. From the repository root, create and activate a virtual environment as above,
+then run:
+
+```bash
+python -m pip install -e .
+```
 
 The test suite additionally uses `pytest` and `httpx2` (the transport behind
 `fastapi.testclient.TestClient`). They are declared in the `test` dependency group
@@ -105,12 +115,18 @@ python -m pip install --group dev
 ## Verify the installation
 
 ```bash
-python -m markdotserver --version
-python -m markdotserver --root examples --port 8765
+markdotserver --version
+markdotserver --root /path/to/docs
 ```
 
-Open <http://127.0.0.1:8765/>. The server redirects to the default document in the
-example tree.
+Open <http://127.0.0.1:8000/>. If you are working from a source checkout, you can
+serve the bundled example tree instead:
+
+```bash
+markdotserver --root examples --port 8765
+```
+
+The server redirects to the default document in the example tree.
 
 ## Run from the repository without installing
 
@@ -122,8 +138,8 @@ can also be run from the repository root with `PYTHONPATH=src`:
 PYTHONPATH=src python -m markdotserver --root examples
 ```
 
-The `markdotserver` console script is installed by the editable install and accepts
-the same arguments.
+The `markdotserver` console script is installed by both the PyPI and editable
+installs, and accepts the same arguments.
 
 ## Next steps
 

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Implementation-ready |
-| Version | 0.1.0 |
+| Version | 0.1.1 |
 | Target platform | Linux, Python 3.12+ (Ubuntu 24.04+ primary) |
 | Licence | MIT |
 
@@ -879,7 +879,7 @@ packages live in a PEP 735 dependency group and are never installed with the pac
 ```toml
 [project]
 name = "markdotserver"
-version = "0.1.0"
+dynamic = ["version"]
 requires-python = ">=3.12"
 readme = "README.md"
 dependencies = [
@@ -907,6 +907,9 @@ dev = [
     "types-Pygments>=2.17",
 ]
 
+[tool.setuptools.dynamic]
+version = { attr = "markdotserver.__version__" }
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
@@ -928,6 +931,10 @@ verified against — rather than being unpinned, so embedders get reproducible b
 without being forced onto exact versions. The `dev` group adds the static checks CI
 enforces: `ruff`, `black`, `mypy` (strict, configured in `pyproject.toml`) and the
 Pygments type stubs.
+
+The package version is declared once, in `src/markdotserver/__init__.py`, and read by
+setuptools through `[tool.setuptools.dynamic]`. Release tags must match
+`markdotserver.__version__`; the release workflow enforces this before publishing.
 
 ### Directly required packages
 

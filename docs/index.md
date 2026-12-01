@@ -7,18 +7,19 @@ text files without a build step, configuration file or database.
 ## Quick start
 
 ```bash
-python -m pip install -e .
-python -m markdotserver --root examples --port 8765
+python -m pip install markdotserver
+markdotserver --root /path/to/docs
 ```
 
-Open <http://127.0.0.1:8765/>. Graphviz must be installed at the OS level so `dot` is
-on `PATH`.
+Open <http://127.0.0.1:8000/>. Graphviz must be installed at the OS level so `dot` is
+on `PATH`. Contributors installing from a source checkout should follow
+[Installation](installation.md) instead.
 
 ## User documentation
 
 | Page | Contents |
 |---|---|
-| [Installation](installation.md) | Python and Graphviz prerequisites, virtual environment, editable install and verification. |
+| [Installation](installation.md) | Python and Graphviz prerequisites, PyPI and editable installs, and verification. |
 | [Usage](usage.md) | Command-line arguments, default documents, navigation, external edits, SSH port forwarding and troubleshooting. |
 | [Supported formats](formats.md) | File kinds, Markdown features, relative links, embedded Graphviz, source mode and limits. |
 | [Architecture](architecture.md) | Module map, startup, request flow, HTTP interface, rendering contracts and extension points. |

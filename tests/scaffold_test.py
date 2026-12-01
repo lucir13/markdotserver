@@ -4,12 +4,14 @@
 
 from __future__ import annotations
 
+from importlib.metadata import version
+
 from markdotserver import __version__
 from markdotserver.__main__ import build_parser
 
 
 def test_version_is_declared() -> None:
-    assert __version__ == "0.1.0"
+    assert __version__ == version("markdotserver")
 
 
 def test_parser_exposes_required_options() -> None:
