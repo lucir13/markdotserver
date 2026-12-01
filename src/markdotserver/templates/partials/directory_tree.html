@@ -1,0 +1,44 @@
+{#- SPDX-FileCopyrightText: 2026 Alexey Agafonov -#}
+{#- SPDX-License-Identifier: MIT -#}
+{% macro render_tree(entries, selected) %}
+<ul class="tree">
+  {% for entry in entries %}
+  {% if entry.kind == "directory" %}
+  <li class="tree-directory">
+    <details{% if selected == entry.path or (entry.path and selected.startswith(entry.path ~ "/")) %} open{% endif %}
+             class="tree-directory-details" data-dir="{{ entry.path }}">
+      <summary>
+        <span class="tree-marker tree-marker-directory" aria-hidden="true"></span>
+        <span class="tree-name">{{ entry.name }}/</span>
+      </summary>
+      {% if entry.children %}
+      {{ render_tree(entry.children, selected) }}
+      {% elif entry.truncated %}
+      <p class="empty">Deeper levels are not listed.</p>
+      {% else %}
+      <p class="empty">Empty directory.</p>
+      {% endif %}
+    </details>
+  </li>
+  {% else %}
+  <li class="tree-file tree-file-{{ entry.kind }}{% if entry.path == selected %} selected{% endif %}">
+    <a href="/view/{{ entry.path|urlpath }}"
+       data-get="/view/{{ entry.path|urlpath }}"
+       data-target="#content"
+       data-push-url="true"
+       {% if entry.path == selected %}aria-current="page"{% endif %}>
+      <span class="tree-marker tree-marker-{{ entry.kind }}" aria-hidden="true"></span>
+      <span class="tree-name">{{ entry.name }}</span>
+    </a>
+  </li>
+  {% endif %}
+  {% endfor %}
+</ul>
+{% endmacro %}
+<section id="directory-tree"{% if oob %} data-swap-oob="true"{% endif %}>
+  {% if tree %}
+  {{ render_tree(tree, selected) }}
+  {% else %}
+  <p class="empty">No documents.</p>
+  {% endif %}
+</section>

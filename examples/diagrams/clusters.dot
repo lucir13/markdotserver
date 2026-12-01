@@ -1,0 +1,47 @@
+graph clusters {
+  graph [bgcolor="transparent", pad="0.3", nodesep="0.45", ranksep="0.8", fontname="Helvetica"];
+  node [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#b9c0b2", fontname="Helvetica"];
+  edge [color="#626b60"];
+
+  subgraph cluster_read {
+    label="Read path";
+    style="rounded,filled";
+    color="#2f6f4f";
+    fillcolor="#f2faf6";
+
+    request [label="HTTP request"];
+    resolve [label="Confined resolve"];
+    request -- resolve;
+  }
+
+  subgraph cluster_render {
+    label="Render path";
+    style="rounded,filled";
+    color="#b46a1f";
+    fillcolor="#fdf7ef";
+
+    markdown [label="Markdown"];
+    graphviz [label="Graphviz"];
+    text [label="Plain text"];
+  }
+
+  subgraph cluster_output {
+    label="Output";
+    style="rounded,filled";
+    color="#7a58b8";
+    fillcolor="#f7f4fc";
+
+    page [label="Full page"];
+    fragment [label="HTML fragment"];
+    svg [label="SVG bytes"];
+    page -- fragment [style=dashed];
+  }
+
+  resolve -- markdown;
+  resolve -- graphviz;
+  resolve -- text;
+  markdown -- page;
+  graphviz -- svg;
+  text -- fragment;
+  page -- fragment [style=dotted, constraint=false];
+}

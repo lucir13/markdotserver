@@ -1,0 +1,18 @@
+digraph state_machine {
+  graph [rankdir=LR, bgcolor="transparent", pad="0.3", nodesep="0.5", ranksep="0.8"];
+  node [shape=circle, style="filled", fillcolor="#ffffff", color="#2f6f4f", fontname="Helvetica"];
+  edge [color="#626b60", fontname="Helvetica", fontsize=10];
+
+  idle [label="idle", fillcolor="#e2f0e8"];
+  loading [label="loading"];
+  rendered [label="rendered"];
+  error [label="error", fillcolor="#fdecec", color="#a73030"];
+
+  idle -> loading [label="select document"];
+  loading -> rendered [label="success"];
+  loading -> error [label="invalid path / render failure"];
+  rendered -> idle [label="close"];
+  error -> idle [label="dismiss"];
+  rendered -> rendered [label="refresh", labeldistance="2"];
+  error -> error [label="retry", style=dashed];
+}

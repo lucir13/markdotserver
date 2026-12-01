@@ -1,0 +1,17 @@
+digraph pipeline {
+  graph [rankdir=LR, bgcolor="transparent", pad="0.3", nodesep="0.5", ranksep="0.8"];
+  node [shape=box, style="rounded,filled", fillcolor="#e2f0e8", color="#2f6f4f", fontname="Helvetica"];
+  edge [color="#626b60", fontname="Helvetica", fontsize=10];
+
+  source [label="Documentation\nroot"];
+  scan [label="Scan visible\nfiles"];
+  render [label="Render Markdown\nor Graphviz"];
+  serve [label="Serve full page\nor HTML fragment"];
+  browser [label="Browser", shape=oval, fillcolor="#f2f3f0"];
+
+  source -> scan [label="read-only"];
+  scan -> render [label="request path"];
+  render -> serve [label="HTML / SVG"];
+  serve -> browser [label="HTTP"];
+  browser -> scan [label="navigation", style=dashed];
+}

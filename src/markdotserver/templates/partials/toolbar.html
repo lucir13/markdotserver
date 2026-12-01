@@ -1,0 +1,46 @@
+{#- SPDX-FileCopyrightText: 2026 Alexey Agafonov -#}
+{#- SPDX-License-Identifier: MIT -#}
+<div id="toolbar" class="toolbar"{% if oob %} data-swap-oob="true"{% endif %}>
+  <a class="brand" href="/" aria-label="markdotserver home">markdotserver</a>
+  {% if path %}
+  <span class="doc-path" title="{{ path }}">{{ path }}</span>
+  {% endif %}
+  <div class="toolbar-spacer"></div>
+  <div class="toolbar-actions">
+    {% if path %}
+    {% if mode == "source" %}
+    <a class="tool-button" href="/view/{{ path|urlpath }}?mode=source"
+       data-get="/view/{{ path|urlpath }}?mode=source" data-target="#content"
+       data-push-url="true">Refresh</a>
+    <a class="tool-button" href="/view/{{ path|urlpath }}"
+       data-get="/view/{{ path|urlpath }}" data-target="#content"
+       data-push-url="true">Rendered</a>
+    {% else %}
+    <a class="tool-button" href="/view/{{ path|urlpath }}"
+       data-get="/view/{{ path|urlpath }}" data-target="#content"
+       data-push-url="true">Refresh</a>
+    {% if source_available %}
+    <a class="tool-button" href="/view/{{ path|urlpath }}?mode=source"
+       data-get="/view/{{ path|urlpath }}?mode=source" data-target="#content"
+       data-push-url="true">Source</a>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+    <button type="button" class="tool-button" id="theme-toggle"
+            aria-pressed="false" title="Switch theme">Dark mode</button>
+    <button type="button" class="tool-button" id="sidebar-toggle"
+            aria-expanded="true" aria-controls="sidebar"
+            title="Show or hide the sidebar">Hide sidebar</button>
+    {% if kind == "graphviz" and mode == "rendered" and not document_error %}
+    <div class="diagram-controls" role="group" aria-label="Diagram controls">
+      <button type="button" class="tool-button" data-diagram="zoom-out"
+              aria-label="Zoom out">−</button>
+      <button type="button" class="tool-button" data-diagram="zoom-in"
+              aria-label="Zoom in">+</button>
+      <button type="button" class="tool-button" data-diagram="fit">Fit</button>
+      <button type="button" class="tool-button" data-diagram="reset">Reset</button>
+      <a class="tool-button" href="/api/svg/{{ path|urlpath }}?download=1">Download SVG</a>
+    </div>
+    {% endif %}
+  </div>
+</div>

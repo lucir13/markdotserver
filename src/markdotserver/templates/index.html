@@ -1,0 +1,41 @@
+{#- SPDX-FileCopyrightText: 2026 Alexey Agafonov -#}
+{#- SPDX-License-Identifier: MIT -#}
+{% extends "base.html" %}
+{% block body %}
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="app-header">
+  {% include "partials/toolbar.html" %}
+</header>
+<div class="app-layout" id="app-layout">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation navigation">
+    <div class="sidebar-tabs" role="tablist" aria-label="Sidebar views">
+      <button type="button" class="tab active" id="tab-files" role="tab"
+              aria-selected="true" aria-controls="panel-files" data-tab="files">Files</button>
+      <button type="button" class="tab" id="tab-headings" role="tab"
+              aria-selected="false" aria-controls="panel-headings" data-tab="headings"
+              tabindex="-1">Headings</button>
+    </div>
+    <div class="sidebar-panels">
+      <div class="sidebar-panel" id="panel-files" role="tabpanel"
+           aria-labelledby="tab-files" data-panel="files">
+        <div class="panel-header">
+          <span>Files</span>
+          <button type="button" class="panel-action" id="tree-refresh"
+                  data-get="/api/tree/html" data-target="#directory-tree"
+                  data-swap="outerHTML">Refresh</button>
+        </div>
+        {% include "partials/directory_tree.html" %}
+      </div>
+      <div class="sidebar-panel" id="panel-headings" role="tabpanel"
+           aria-labelledby="tab-headings" data-panel="headings" hidden>
+        {% include "partials/headings.html" %}
+      </div>
+    </div>
+  </aside>
+  <div class="sidebar-resizer" id="sidebar-resizer" role="separator"
+       aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div>
+  <main id="content" class="content" tabindex="-1">
+    {% include "partials/document.html" %}
+  </main>
+</div>
+{% endblock %}

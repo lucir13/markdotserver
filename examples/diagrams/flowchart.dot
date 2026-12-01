@@ -1,0 +1,28 @@
+digraph flowchart {
+  graph [rankdir=TB, bgcolor="transparent", pad="0.3", nodesep="0.45", ranksep="0.6"];
+  node [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#b9c0b2", fontname="Helvetica"];
+  edge [color="#626b60", fontname="Helvetica", fontsize=10];
+
+  start [label="Open document URL", shape=oval, fillcolor="#e2f0e8"];
+  check [label="Path valid?", shape=diamond, fillcolor="#fdf3e3"];
+  reject [label="Safe error page", fillcolor="#fdecec", color="#a73030"];
+  kind [label="File kind?", shape=diamond, fillcolor="#fdf3e3"];
+  markdown [label="Render Markdown"];
+  graphviz [label="Render DOT to SVG"];
+  asset [label="Serve image asset"];
+  text [label="Escape plain text"];
+  done [label="Display in content pane", shape=oval, fillcolor="#e2f0e8"];
+
+  start -> check;
+  check -> reject [label="no"];
+  check -> kind [label="yes"];
+  kind -> markdown [label=".md"];
+  kind -> graphviz [label=".dot / .gv"];
+  kind -> asset [label="image / svg"];
+  kind -> text [label=".txt"];
+  markdown -> done;
+  graphviz -> done;
+  asset -> done;
+  text -> done;
+  reject -> done [style=dashed, label="Fragment or full page"];
+}

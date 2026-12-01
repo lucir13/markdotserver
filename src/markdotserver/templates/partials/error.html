@@ -1,0 +1,7 @@
+{#- SPDX-FileCopyrightText: 2026 Alexey Agafonov -#}
+{#- SPDX-License-Identifier: MIT -#}
+<div class="error-panel" role="alert">
+  <h1>{{ error_title }}</h1>
+  {% if status_code %}<p class="error-status">HTTP {{ status_code }}</p>{% endif %}
+  <p class="error-message">{{ error_message }}</p>
+</div>

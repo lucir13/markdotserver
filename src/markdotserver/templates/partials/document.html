@@ -1,0 +1,71 @@
+{#- SPDX-FileCopyrightText: 2026 Alexey Agafonov -#}
+{#- SPDX-License-Identifier: MIT -#}
+{% if document.lossy_decode %}
+<p class="decode-warning" role="status">
+  This file is not valid UTF-8. Bytes that could not be decoded are shown as
+  <code>&#65533;</code>.
+</p>
+{% endif %}
+{% if document.kind == "error" %}
+{% with error_message=document.error, error_title=error_title|default("Unable to display document"), status_code=status_code|default(none) %}
+{% include "partials/error.html" %}
+{% endwith %}
+{% elif document.kind == "welcome" %}
+<section class="welcome">
+  <h1>markdotserver</h1>
+  <p>No default document (<code>README.md</code>, <code>readme.md</code>,
+    <code>index.md</code> or <code>INDEX.md</code>) was found in the documentation
+    root.</p>
+  <p>Select a file from the tree to begin reading.</p>
+</section>
+{% elif document.kind == "directory" %}
+<section class="directory-index">
+  <h1 class="directory-title">
+    {% if document.path %}{{ document.path }}{% else %}Documentation root{% endif %}
+  </h1>
+  {% if document.entries %}
+  <ul class="directory-list">
+    {% for entry in document.entries %}
+    <li class="directory-item directory-item-{{ entry.kind }}">
+      <a href="/view/{{ entry.path|urlpath }}"
+         data-get="/view/{{ entry.path|urlpath }}"
+         data-target="#content"
+         data-push-url="true">
+        <span class="tree-marker tree-marker-{{ entry.kind }}" aria-hidden="true"></span>
+        <span class="directory-name">{{ entry.name }}{% if entry.kind == "directory" %}/{% endif %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">This directory contains no visible documents.</p>
+  {% endif %}
+</section>
+{% elif document.mode == "source" %}
+<pre class="source" aria-label="Source of {{ document.path }}">{{ document.source }}</pre>
+{% elif document.kind == "markdown" %}
+<article class="markdown">
+  {{ document.html|safe }}
+</article>
+{% elif document.kind == "graphviz" %}
+{% if document.error %}
+{% with error_message=document.error, error_title="Diagram rendering failed", status_code=none %}
+{% include "partials/error.html" %}
+{% endwith %}
+{% else %}
+<figure class="diagram">
+  <div class="diagram-viewport" id="diagram-viewport">
+    <img src="/api/svg/{{ path|urlpath }}" id="diagram-image"
+         alt="Graphviz diagram: {{ path }}" data-diagram-image>
+  </div>
+  <figcaption class="diagram-caption">{{ path }}</figcaption>
+</figure>
+{% endif %}
+{% elif document.kind == "svg" or document.kind == "image" %}
+<figure class="asset">
+  <img src="/assets/{{ path|urlpath }}" alt="{{ path }}">
+  <figcaption class="diagram-caption">{{ path }}</figcaption>
+</figure>
+{% elif document.kind == "text" %}
+<pre class="source" aria-label="Text document {{ document.path }}">{{ document.text }}</pre>
+{% endif %}

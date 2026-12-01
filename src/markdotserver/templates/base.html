@@ -1,0 +1,19 @@
+{#- SPDX-FileCopyrightText: 2026 Alexey Agafonov -#}
+{#- SPDX-License-Identifier: MIT -#}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{% if path %}{{ path }} · {% endif %}markdotserver{% endblock %}</title>
+  {# Runs before first paint so the stored theme applies without a flash. #}
+  <script src="/static/js/theme.js"></script>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/pygments.css">
+</head>
+<body>
+{% block body %}{% endblock %}
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>

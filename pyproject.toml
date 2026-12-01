@@ -1,0 +1,123 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "markdotserver"
+version = "0.1.0"
+description = "Lightweight, read-only HTTP viewer for Markdown and Graphviz documentation"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Alexey Agafonov", email = "128855676+lucir13@users.noreply.github.com" },
+]
+keywords = ["markdown", "graphviz", "documentation", "viewer", "dot", "svg"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Documentation",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Intended Audience :: Developers",
+]
+# Lower bounds are the oldest releases the implementation is verified against.
+# They are deliberately permissive so embedders can resolve markdotserver
+# alongside their own pins, but they do exclude versions whose behaviour the
+# code relies on changing (core-ruler ordering, Jinja2Templates.env, FileResponse
+# header merging).
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "starlette>=0.40",
+    "jinja2>=3.1",
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
+    "pygments>=2.21",
+]
+
+[project.scripts]
+markdotserver = "markdotserver.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/lucir13/markdotserver"
+Repository = "https://github.com/lucir13/markdotserver"
+Issues = "https://github.com/lucir13/markdotserver/issues"
+
+[dependency-groups]
+# Starlette 1.x imports httpx2 for its TestClient and falls back to httpx, so
+# httpx2 is the package that actually has to be present.
+test = [
+    "pytest>=8.0",
+    "httpx2>=2.10.0",
+]
+dev = [
+    "ruff>=0.6",
+    "black>=24.0",
+    "mypy>=1.11",
+    "types-Pygments>=2.17",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+markdotserver = [
+    "py.typed",
+    "templates/*.html",
+    "templates/partials/*.html",
+    "static/css/*",
+    "static/js/*",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.black]
+target-version = ["py312"]
+line-length = 88
+
+[tool.darker]
+revision = "HEAD"
+src = ["src", "tests"]
+isort = true            # optional: run isort
+formatter = "black"     # default; could be "ruff" or "pyupgrade"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "BLE", # flake8-blind-except
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    # The tree and heading builders are naturally recursive over a bounded depth.
+    "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/markdotserver", "tests"]
+strict = true
+# Modules define __all__ for their public API, but tests legitimately reach
+# internals such as ``graphviz_renderer.subprocess`` in order to monkeypatch them.
+implicit_reexport = true
+# markdown-it-py and mdit-py-plugins ship no type information.
+[[tool.mypy.overrides]]
+module = ["markdown_it.*", "mdit_py_plugins.*"]
+ignore_missing_imports = true
