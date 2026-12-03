@@ -112,11 +112,13 @@ returned, so an error response is never an empty body without a `Content-Type`.
 | Method and path | Response |
 |---|---|
 | `GET /` | Redirect to the default document, or the welcome page. Fragment-aware. |
+| `GET /reload` | Invalidate the tree cache, then redirect to `/`. |
+| `GET /reload/{path}` | Invalidate the tree cache, then redirect to the document; supports `?mode=source`. |
 | `GET /view/{path}` | Full page, or HTML fragment when `X-Fragment: true`. |
 | `GET /view/{directory}` | Index listing of the visible entries in that directory. |
 | `GET /view/{path}?mode=source` | Source text for Markdown, Graphviz, SVG or text. |
 | `GET /api/tree` | JSON tree: `{"tree": [...]}`. |
-| `GET /api/tree/html` | Rendered tree partial. |
+| `GET /api/tree/html` | Rendered tree partial with a forced rescan; API only. |
 | `GET /api/headings/{path}` | JSON headings: `{"headings": [...]}`. |
 | `GET /api/render/{path}` | Document partial for one file. |
 | `GET /api/svg/{path}` | Rendered SVG, or an attachment with `?download=1`; carries an `ETag` and answers `304` to a matching `If-None-Match`. |
@@ -182,7 +184,7 @@ Three caches bound the cost of a request:
 
 | Cache | Scope | Invalidation |
 |---|---|---|
-| Directory tree | Per `Filesystem`, TTL of `tree_cache_ttl` seconds | Expiry, or `fresh=True` from the Refresh control |
+| Directory tree | Per `Filesystem`, TTL of `tree_cache_ttl` seconds | Expiry, or `/reload` invalidates the cache; `/api/tree/html` forces a rescan |
 | Rendered SVG | Per renderer, keyed on a digest of the DOT source | Content-addressed, so an edited file misses automatically; LRU-bounded by `svg_cache_entries` |
 | Pygments CSS | Per process, generated once at startup | Never changes for the life of the process |
 

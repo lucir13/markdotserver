@@ -332,9 +332,10 @@ JSON serialization uses `name`, `path`, `kind` and, for directories, `children`.
 
 The tree is built in full, which keeps it usable without JavaScript and avoids
 per-directory JSON round trips, but the result is cached for `tree_cache_ttl` seconds
-because a build stats every visible file. The toolbar Refresh control requests
-`/api/tree/html` with a forced rescan. The walk stops descending at `max_tree_depth`
-and marks the cut-off directory with `truncated=True`, which the template renders as
+because a build stats every visible file. The toolbar Reload control navigates through
+`/reload`, which invalidates the cache before the full page load. The walk stops
+descending at `max_tree_depth` and marks the cut-off directory with `truncated=True`,
+which the template renders as
 "Deeper levels are not listed." This keeps both the Python walk and the recursive
 Jinja macro finite even for pathological trees.
 
@@ -614,9 +615,11 @@ Content-Disposition: attachment; filename="<ascii-stem>.svg"; filename*=UTF-8''<
 | Method | Route | Response |
 |---|---|---|
 | GET, HEAD | `/` | 307 to default document, or 200 welcome page; fragment-aware |
+| GET, HEAD | `/reload` | Invalidate the tree cache and 303 to `/` |
+| GET, HEAD | `/reload/{path:path}` | Invalidate the tree cache and 303 to the document; supports `?mode=source` |
 | GET, HEAD | `/view/{path:path}` | 200 full page or HTML fragment; directory index for directories; supports `?mode=source` |
 | GET, HEAD | `/api/tree` | `application/json` visible tree |
-| GET, HEAD | `/api/tree/html` | HTML tree fragment for refresh, bypassing the tree cache |
+| GET, HEAD | `/api/tree/html` | HTML tree fragment with a forced rescan; API only, not used by the interface |
 | GET, HEAD | `/api/headings/{path:path}` | `application/json` heading metadata |
 | GET, HEAD | `/api/render/{path:path}` | Rendered HTML fragment |
 | GET, HEAD | `/api/svg/{path:path}` | `image/svg+xml`, optional download, `ETag`/`304` revalidation |
@@ -641,13 +644,14 @@ anyway. `/assets/` still reports the accurate `Content-Length` from `fstat()`.
   - An out-of-band replacement for the headings panel.
   - An out-of-band replacement for the toolbar, including diagram controls.
 - Without the header, `/view/{path}` renders `index.html` with the same data.
+- `/reload/{path}` always performs a full redirect and never returns a fragment.
 - `/api/render/{path}` always returns a fragment; it is useful for API-level tests
   and future clients.
 
 ### Response headers
 
 Dynamic HTML, JSON and source responses use `Cache-Control: no-store`, which ensures
-that a refresh or re-request observes external file modifications. Assets and SVG use
+that a reload or re-request observes external file modifications. Assets and SVG use
 `no-cache`; `/pygments.css` uses `public, max-age=3600` because it is generated once
 per process and never changes.
 
@@ -697,7 +701,7 @@ returned. An error response is never an empty body with no `Content-Type`.
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
-│ markdotserver | path/to/doc.md | refresh | source | theme | ☰ │
+│ markdotserver | path/to/doc.md | reload | source | theme | ☰ │
 ├───────────────────┬──────────────────────────────────────────┤
 │ Files | Headings  │                                          │
 │                   │                                          │
@@ -719,7 +723,8 @@ returned. An error response is never an empty body with no `Content-Type`.
 
 - Application name, linking to `/`.
 - Current file path relative to the documentation root.
-- Refresh current document.
+- Reload the whole page: the current document, headings and a freshly scanned tree,
+  while preserving the current rendered/source mode.
 - Rendered/source view toggle.
 - Light/dark theme toggle.
 - Sidebar visibility toggle.
@@ -743,9 +748,9 @@ disappear correctly.
 - The selected file is highlighted.
 - Hidden files and directories are absent.
 - The selected document's ancestor directories are open on full page load.
-- Expansion state is persisted in `localStorage` and restored after tree refreshes.
-- A refresh button re-requests `/api/tree/html`, revealing newly created or deleted
-  files.
+- Expansion state is persisted in `localStorage` and restored after page reloads.
+- A toolbar Reload performs a full page load and reveals newly created or deleted
+  files by invalidating the tree cache.
 - The tree is built server-side; no lazy per-directory JSON requests are made.
 
 **Headings**
@@ -859,9 +864,9 @@ documentation must state that only trusted documentation should be served.
   `/api/svg`. The renderer memoises successful output on a SHA-256 digest of the DOT
   source (LRU-bounded by `svg_cache_entries`; failures are never cached), so the two
   requests share one subprocess. An edited file changes the digest and re-renders.
-- The directory tree is cached for `tree_cache_ttl` seconds; the toolbar Refresh
-  forces a rescan, and new or deleted files otherwise become visible within the TTL
-  without a server restart.
+- The directory tree is cached for `tree_cache_ttl` seconds; the toolbar Reload
+  invalidates the cache and forces a rescan on the following page load, and new or
+  deleted files otherwise become visible within the TTL without a server restart.
 - The Pygments stylesheet is generated once per process and served from
   `/pygments.css` with a one-hour browser cache, instead of being inlined into every
   page.
@@ -1022,9 +1027,9 @@ mypy
 6. Check headings navigation, source toggle, theme, sidebar resize/collapse.
 7. Bookmark a document URL and open it directly.
 8. Use Back/Forward and a heading deep link.
-9. Modify a Markdown file externally and refresh.
-10. Create/delete a file and refresh the tree; confirm the Refresh control rescans
-    immediately rather than waiting for the tree cache TTL.
+9. Modify a Markdown file externally and use Reload.
+10. Create/delete a file and use Reload; confirm the tree is rescanned immediately
+    rather than waiting for the tree cache TTL.
 11. Open a directory URL such as `/view/architecture`; confirm the index listing.
 12. Attempt traversal, hidden and symlink-escape URLs; confirm styled 400/404 pages.
 13. Confirm the documentation directory has no new or modified files.
@@ -1052,8 +1057,8 @@ Documentation must not claim that Graphviz rendering of untrusted DOT is safe.
 - The tree is built in full rather than lazily loaded, though it is depth-bounded and
   cached for a short TTL.
 - Rendered Markdown is not cached; only the tree and rendered SVG are.
-- No live reload; manual refresh is required for external changes, and a file added
-  outside the server can take up to the tree TTL to appear unless Refresh is used.
+- No live reload; manual reload is required for external changes, and a file added
+  outside the server can take up to the tree TTL to appear unless Reload is used.
 - No search, recent documents, keyboard shortcuts, Mermaid, PlantUML or PDF.
 - Large diagrams can produce large inline HTML for embedded fences, which is why the
   number of embedded diagrams per document and the per-document render time are
@@ -1071,7 +1076,7 @@ Documentation must not claim that Graphviz rendering of untrusted DOT is safe.
 | Embedded DOT | `<img>` with SVG data URL | No temp files, no server-side diagram store, image-only rendering context. |
 | External DOT image | `/api/svg/{path}` | HTML stays small; dedicated SVG response and download. |
 | Standalone DOT page | Probe render + `<img src="/api/svg/...">` | Friendly errors plus image-context rendering; the source-digest memoisation makes the second request a cache hit. |
-| Tree loading | Full tree, depth-bounded, TTL-cached | No-JS usability; avoids lazy-navigation complexity; the cache removes the per-request rebuild cost and Refresh forces a rescan. |
+| Tree loading | Full tree, depth-bounded, TTL-cached | No-JS usability; avoids lazy-navigation complexity; the cache removes the per-request rebuild cost and Reload forces a rescan. |
 | SVG render cache | In-renderer LRU keyed on a SHA-256 digest of the source | Content-addressed, so an edited file misses automatically; keeping it inside `GraphvizRenderer` leaves `app.state.graphviz` injectable for tests. |
 | Document text cache | None | Simpler correctness; external changes visible immediately. |
 | Test location | Top-level `tests/` | Test modules inside `src/` would be packaged into the wheel. |

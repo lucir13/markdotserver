@@ -7,18 +7,14 @@
   {% endif %}
   <div class="toolbar-spacer"></div>
   <div class="toolbar-actions">
+    <a class="tool-button"
+       href="{% if path %}/reload/{{ path|urlpath }}{% if mode == 'source' %}?mode=source{% endif %}{% else %}/reload{% endif %}">Reload</a>
     {% if path %}
     {% if mode == "source" %}
-    <a class="tool-button" href="/view/{{ path|urlpath }}?mode=source"
-       data-get="/view/{{ path|urlpath }}?mode=source" data-target="#content"
-       data-push-url="true">Refresh</a>
     <a class="tool-button" href="/view/{{ path|urlpath }}"
        data-get="/view/{{ path|urlpath }}" data-target="#content"
        data-push-url="true">Rendered</a>
     {% else %}
-    <a class="tool-button" href="/view/{{ path|urlpath }}"
-       data-get="/view/{{ path|urlpath }}" data-target="#content"
-       data-push-url="true">Refresh</a>
     {% if source_available %}
     <a class="tool-button" href="/view/{{ path|urlpath }}?mode=source"
        data-get="/view/{{ path|urlpath }}?mode=source" data-target="#content"

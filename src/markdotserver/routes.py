@@ -491,6 +491,35 @@ async def home(request: Request) -> Response:
     return _page(request, context)
 
 
+async def _reload_redirect(request: Request, path: str, mode: str) -> Response:
+    """Drop the cached tree and send the client back to a normal page load.
+
+    A full navigation is deliberate: it refreshes the document, toolbar,
+    headings and tree together and works without JavaScript.
+    """
+    if mode not in ("rendered", "source"):
+        raise HTTPException(status_code=400, detail=f"invalid view mode: {mode}")
+
+    await asyncio.to_thread(request.app.state.filesystem.invalidate_tree_cache)
+
+    target = f"/view/{encode_path(path)}" if path else "/"
+    if path and mode == "source":
+        target += "?mode=source"
+    return RedirectResponse(target, status_code=303, headers=dict(_DYNAMIC_HEADERS))
+
+
+@router.api_route("/reload", methods=["GET", "HEAD"])
+async def reload_home(request: Request) -> Response:
+    """Reload the welcome page with a freshly scanned directory tree."""
+    return await _reload_redirect(request, "", "rendered")
+
+
+@router.api_route("/reload/{path:path}", methods=["GET", "HEAD"])
+async def reload_view(request: Request, path: str, mode: str = "rendered") -> Response:
+    """Reload a document with a freshly scanned directory tree."""
+    return await _reload_redirect(request, path, mode)
+
+
 @router.api_route(
     "/view/{path:path}", methods=["GET", "HEAD"], response_class=HTMLResponse
 )
@@ -525,8 +554,9 @@ async def tree_json(request: Request) -> Response:
     "/api/tree/html", methods=["GET", "HEAD"], response_class=HTMLResponse
 )
 async def tree_html(request: Request, path: str = "") -> Response:
-    # This is the interface's explicit Refresh control, so it must bypass the
-    # tree cache and show files created since the last scan.
+    # This endpoint forces a rescan and returns only the tree fragment. The
+    # interface's Reload control uses /reload instead, which invalidates the
+    # tree cache and reloads the complete page.
     tree = await _safe_tree(request, fresh=True)
     return _html(
         request,

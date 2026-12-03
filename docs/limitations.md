@@ -41,10 +41,10 @@ accepted for this version.
 - No recent-documents list.
 - No keyboard shortcut palette.
 - No breadcrumb navigation or previous/next links.
-- No live reload or file watching; refresh manually after external edits.
+- No live reload or file watching; reload manually after external edits.
 - The tree is built in full rather than loaded lazily, but it is cached for
   `tree_cache_ttl` seconds, so a file added outside the server can take up to that
-  long to appear unless the Refresh control is used, which forces a rescan.
+  long to appear unless the Reload control is used, which forces a rescan.
 - The tree stops descending at `max_tree_depth` levels; a cut-off directory is marked
   as truncated and its deeper contents are not listed.
 - Hidden and unsupported files are not listed at all.
