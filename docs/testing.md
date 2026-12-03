@@ -104,7 +104,7 @@ Then verify:
 5. Embedded Graphviz fences in `README.md` and `markdown_features.md` render.
 6. The Headings tab scrolls and highlights sections.
 7. Source toggle, Reload, theme, sidebar resize and sidebar collapse work.
-8. Zoom, fit, reset and download work on `diagrams/flowchart.dot`.
+8. Zoom, fit page, fit width, fit height and download work on `diagrams/flowchart.dot`.
 9. A direct document URL, bookmark, Back/Forward and a heading deep link work.
 10. A URL that points at a directory, such as `/view/architecture`, shows an index of
     the visible entries instead of an error.

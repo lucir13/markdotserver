@@ -18,7 +18,7 @@ directory.
 - Markdown rendering with heading anchors, Pygments highlighting, task lists,
   tables, relative-link rewriting and safe URL handling.
 - Graphviz `.dot` and `.gv` documents rendered to SVG through the OS `dot`
-  executable, with zoom, fit, reset and download controls.
+  executable, with zoom, fit page, fit width, fit height and download controls.
 - Embedded Graphviz fences rendered to inline SVG data URIs.
 - Image, SVG and plain-text viewing.
 - Directory URLs render an index of their visible entries.

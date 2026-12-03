@@ -99,8 +99,9 @@ of the DOT source, so the probe and the image request share a single subprocess 
 though they are separate HTTP requests. Editing the file changes the digest and
 re-renders automatically.
 
-Graphviz pages provide zoom out, zoom in, fit, reset and download controls. Download
-returns the rendered SVG with an attachment filename based on the source name.
+Graphviz pages provide zoom out, zoom in, fit page, fit width, fit height and
+download controls. Download returns the rendered SVG with an attachment filename
+based on the source name.
 
 ### Embedded diagrams
 

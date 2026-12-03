@@ -636,8 +636,10 @@ def test_graphviz_page_has_diagram_viewport_and_controls(client: TestClient) -> 
     assert 'id="diagram-image"' in response.text
     assert 'data-diagram="zoom-in"' in response.text
     assert 'data-diagram="zoom-out"' in response.text
-    assert 'data-diagram="fit"' in response.text
-    assert 'data-diagram="reset"' in response.text
+    assert 'data-diagram="fit-page"' in response.text
+    assert 'data-diagram="fit-width"' in response.text
+    assert 'data-diagram="fit-height"' in response.text
+    assert 'data-diagram="reset"' not in response.text
     assert "/api/svg/docs/diagram.dot?download=1" in response.text
 
 

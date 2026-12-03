@@ -101,8 +101,8 @@ http://127.0.0.1:8000/view/guide.md#installation
 
 The toolbar provides Reload, Rendered/Source where applicable, theme switching and
 sidebar controls. Reload performs a full page load, preserving the current view mode
-and rescanning the directory tree. Graphviz pages add zoom, fit, reset and download
-controls.
+and rescanning the directory tree. Graphviz pages add zoom, fit page, fit width,
+fit height and download controls.
 
 ## Navigation behaviour
 

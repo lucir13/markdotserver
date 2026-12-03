@@ -63,6 +63,9 @@ body {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -138,6 +141,7 @@ samp {
   position: sticky;
   top: 0;
   z-index: 30;
+  flex: none;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow);
@@ -193,6 +197,12 @@ samp {
   border-left: 1px solid var(--border);
 }
 
+.diagram-controls .tool-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
 .tool-button,
 .tab {
   display: inline-flex;
@@ -229,8 +239,9 @@ samp {
 
 .app-layout {
   display: grid;
+  flex: 1;
   grid-template-columns: var(--sidebar-width) 6px minmax(0, 1fr);
-  height: calc(100dvh - var(--header-height));
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -564,6 +575,11 @@ samp {
 
 /* Markdown --------------------------------------------------------------- */
 
+.content:has(> .markdown) {
+  padding: 0.5rem;
+  container-type: inline-size;
+}
+
 .markdown,
 .welcome {
   width: min(100%, 78ch);
@@ -712,6 +728,12 @@ pre.source {
   text-align: center;
 }
 
+.content:has(> .markdown) .markdown > .embedded-diagram {
+  width: 100cqw;
+  max-width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+}
+
 .embedded-diagram img {
   max-width: 100%;
 }
@@ -730,27 +752,57 @@ pre.source {
 
 /* Diagrams, assets and source -------------------------------------------- */
 
-.diagram,
+.content.diagram-page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0.5rem;
+}
+
+.diagram {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0 auto;
+}
+
 .asset {
   width: min(100%, 110ch);
   margin: 0 auto;
 }
 
 .diagram-viewport {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 0;
   overflow: auto;
-  min-height: 12rem;
-  padding: 1rem;
+  padding: 0.75rem 0.25rem 0.25rem;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 0.4rem;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
 
+.diagram-viewport[data-fit="page"] {
+  overflow: hidden;
+}
+
+.diagram-viewport[data-fit="width"] {
+  overflow-x: hidden;
+}
+
+.diagram-viewport[data-fit="height"] {
+  overflow-y: hidden;
+}
+
 .diagram-viewport img {
   display: block;
+  flex: none;
   max-width: 100%;
+  max-height: 100%;
   height: auto;
-  margin: 0 auto;
+  margin: auto;
 }
 
 .asset img {
@@ -769,6 +821,10 @@ pre.source {
   font-size: 0.78rem;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+.diagram .diagram-caption {
+  margin-top: 0.4rem;
 }
 
 pre.source {
@@ -825,8 +881,6 @@ pre.source {
   .app-layout.sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(11rem, 34vh) minmax(0, 1fr);
-    height: auto;
-    min-height: calc(100dvh - var(--header-height));
     overflow: visible;
   }
 

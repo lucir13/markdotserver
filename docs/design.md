@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Implementation-ready |
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | Target platform | Linux, Python 3.12+ (Ubuntu 24.04+ primary) |
 | Licence | MIT |
 
@@ -125,7 +125,7 @@ The following are deliberately deferred:
    `<img src="/api/svg/{path}">`; the browser fetches the SVG from the dedicated
    image response route. The renderer memoises successful output on a digest of the
    source, so the probe and the image fetch share one subprocess.
-5. Zoom, fit, reset and download controls are shown in the toolbar.
+5. Zoom, fit page, fit width, fit height and download controls are shown in the toolbar.
 
 ## 5. Project layout
 
@@ -718,6 +718,8 @@ returned. An error response is never an empty body with no `Content-Type`.
 - The sidebar and content pane scroll independently.
 - The sidebar can be resized by dragging and collapsed to maximize the document area.
 - The content column uses a readable maximum width with generous vertical rhythm.
+- Top-level embedded diagrams in Markdown span the full content width while prose
+  keeps the readable measure.
 
 ### Toolbar
 
@@ -731,8 +733,9 @@ returned. An error response is never an empty body with no `Content-Type`.
 - For Graphviz documents in rendered view only:
   - Zoom in.
   - Zoom out.
-  - Fit to viewport.
-  - Reset zoom.
+  - Fit the whole diagram in the page.
+  - Fit the diagram to the page width.
+  - Fit the diagram to the page height.
   - Download rendered SVG.
 
 The toolbar is replaced out-of-band on fragment navigation so diagram controls appear and
@@ -796,11 +799,18 @@ is an external file, not an inline block, so the strict page CSP holds.
 
 ### Graphviz controls
 
+- A standalone diagram gets a fixed stage that fills the visible content pane, so
+  fit-to-page and fit-to-height have a stable target and zooming scrolls inside
+  the stage instead of growing the page.
 - Scale is applied to the `<img>` width/height, not via CSS `transform`, so the
   scroll container receives correct dimensions.
-- Zoom in/out multiply the scale by 1.2.
-- Fit computes the ratio of viewport to natural image dimensions, capped at 1.0.
-- Reset returns to 100%.
+- Zoom in/out multiply the current displayed scale by 1.2.
+- Fit page uses `min(stage width / natural width, stage height / natural height)`.
+- Fit width uses `stage width / natural width`.
+- Fit height uses `stage height / natural height`.
+- Fit page is the default. Fit operations may enlarge small diagrams and are
+  reapplied when the content pane is resized.
+- There is no separate reset: Fit page always restores the default view.
 - Download links to `/api/svg/{path}?download=1`.
 
 ### Accessibility

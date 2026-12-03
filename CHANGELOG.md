@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+### Added
+
+- Diagram controls for fitting the whole diagram, the width or the height;
+  `Fit page` is the default.
+- Full-width embedded Graphviz diagrams in Markdown while prose keeps its
+  readable measure.
+
+### Changed
+
+- Diagram zoom now operates relative to the currently displayed size.
+- Standalone diagrams use a compact, full-pane layout.
+- The app shell sizes the content pane from the actual toolbar height.
+
+### Removed
+
+- The `Reset` control; `Fit page` restores the default view.
+
+### Fixed
+
+- Spurious page and diagram scrollbars caused by toolbar wrapping and fit-mode
+  rounding.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
@@ -53,7 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text documentation trees, with path confinement, bounded rendering and a
   two-pane browser interface.
 
-[Unreleased]: https://github.com/lucir13/markdotserver/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/lucir13/markdotserver/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/lucir13/markdotserver/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/lucir13/markdotserver/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/lucir13/markdotserver/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/lucir13/markdotserver/releases/tag/v0.1.0

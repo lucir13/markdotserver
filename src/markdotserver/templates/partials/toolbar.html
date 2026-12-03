@@ -33,8 +33,12 @@
               aria-label="Zoom out">−</button>
       <button type="button" class="tool-button" data-diagram="zoom-in"
               aria-label="Zoom in">+</button>
-      <button type="button" class="tool-button" data-diagram="fit">Fit</button>
-      <button type="button" class="tool-button" data-diagram="reset">Reset</button>
+      <button type="button" class="tool-button" data-diagram="fit-page"
+              aria-pressed="false" title="Fit the whole diagram in the page">Fit page</button>
+      <button type="button" class="tool-button" data-diagram="fit-width"
+              aria-pressed="false" title="Fit the diagram to the page width">Fit width</button>
+      <button type="button" class="tool-button" data-diagram="fit-height"
+              aria-pressed="false" title="Fit the diagram to the page height">Fit height</button>
       <a class="tool-button" href="/api/svg/{{ path|urlpath }}?download=1">Download SVG</a>
     </div>
     {% endif %}

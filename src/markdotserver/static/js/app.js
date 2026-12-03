@@ -371,15 +371,47 @@
 
   /* Diagrams -------------------------------------------------------------- */
 
+  const MIN_DIAGRAM_SCALE = 0.001;
+  const MAX_DIAGRAM_SCALE = 8;
+
   let pendingDiagramAction = null;
+  let diagramFitMode = null;
+  let diagramObserver = null;
+  let diagramFitFrame = 0;
+  let diagramScrollbarSize = -1;
 
   function diagramImage() {
     return document.getElementById("diagram-image");
   }
 
+  function diagramViewport() {
+    return document.getElementById("diagram-viewport");
+  }
+
+  function scrollbarThickness() {
+    if (diagramScrollbarSize >= 0) {
+      return diagramScrollbarSize;
+    }
+    const probe = document.createElement("div");
+    probe.style.position = "absolute";
+    probe.style.top = "-9999px";
+    probe.style.left = "-9999px";
+    probe.style.width = "100px";
+    probe.style.height = "100px";
+    probe.style.overflow = "scroll";
+    document.body.appendChild(probe);
+    diagramScrollbarSize = Math.max(0, probe.offsetWidth - probe.clientWidth);
+    probe.remove();
+    return diagramScrollbarSize;
+  }
+
   function currentScale() {
     const image = diagramImage();
-    const value = image ? Number.parseFloat(image.dataset.scale || "1") : 1;
+    if (!image || !image.naturalWidth) {
+      return 1;
+    }
+    const rendered = image.getBoundingClientRect().width;
+    const value = rendered / image.naturalWidth;
     return Number.isFinite(value) && value > 0 ? value : 1;
   }
 
@@ -389,34 +421,166 @@
       return;
     }
     const naturalWidth = image.naturalWidth || image.width || 0;
-    if (!naturalWidth) {
+    if (!naturalWidth || !Number.isFinite(scale)) {
       return;
     }
-    const value = Math.max(0.1, Math.min(scale, 8));
+    const value = Math.max(
+      MIN_DIAGRAM_SCALE,
+      Math.min(scale, MAX_DIAGRAM_SCALE),
+    );
     image.dataset.scale = String(value);
     image.style.maxWidth = "none";
-    image.style.width = `${Math.round(naturalWidth * value)}px`;
+    image.style.maxHeight = "none";
+    image.style.width = `${Math.max(1, Math.floor(naturalWidth * value))}px`;
     image.style.height = "auto";
   }
 
-  function fitDiagram() {
+  function diagramStageSize(viewport) {
+    const style = window.getComputedStyle(viewport);
+    const paddingX =
+      (Number.parseFloat(style.paddingLeft) || 0) +
+      (Number.parseFloat(style.paddingRight) || 0);
+    const paddingY =
+      (Number.parseFloat(style.paddingTop) || 0) +
+      (Number.parseFloat(style.paddingBottom) || 0);
+    return {
+      width: Math.max(0, viewport.clientWidth - paddingX),
+      height: Math.max(0, viewport.clientHeight - paddingY),
+    };
+  }
+
+  function hasDiagramScrollbar(viewport, axis) {
+    const style = window.getComputedStyle(viewport);
+    if (axis === "vertical") {
+      const borders =
+        (Number.parseFloat(style.borderLeftWidth) || 0) +
+        (Number.parseFloat(style.borderRightWidth) || 0);
+      return viewport.offsetWidth - viewport.clientWidth - borders > 0;
+    }
+    const borders =
+      (Number.parseFloat(style.borderTopWidth) || 0) +
+      (Number.parseFloat(style.borderBottomWidth) || 0);
+    return viewport.offsetHeight - viewport.clientHeight - borders > 0;
+  }
+
+  function updateDiagramButtons() {
+    document.querySelectorAll("[data-diagram]").forEach((button) => {
+      const action = button.dataset.diagram || "";
+      if (action.indexOf("fit-") !== 0) {
+        return;
+      }
+      button.setAttribute(
+        "aria-pressed",
+        String(action === `fit-${diagramFitMode}`),
+      );
+    });
+  }
+
+  function fitDiagram(mode) {
     const image = diagramImage();
-    const viewport = document.getElementById("diagram-viewport");
-    if (!image || !viewport || !image.naturalWidth) {
+    const viewport = diagramViewport();
+    if (!image || !viewport || !image.naturalWidth || !image.naturalHeight) {
       return;
     }
-    const available = Math.max(120, viewport.clientWidth - 32);
-    applyDiagramScale(Math.min(1, available / image.naturalWidth));
+    viewport.dataset.fit = mode;
+    const stage = diagramStageSize(viewport);
+    if (!stage.width || !stage.height) {
+      return;
+    }
+    let widthScale = stage.width / image.naturalWidth;
+    let heightScale = stage.height / image.naturalHeight;
+    let scale;
+    if (mode === "width") {
+      // A vertical scrollbar shrinks the stage width. Leave room for it so
+      // fit-width does not accidentally introduce a horizontal scrollbar too.
+      if (
+        image.naturalHeight * widthScale > stage.height &&
+        !hasDiagramScrollbar(viewport, "vertical")
+      ) {
+        widthScale =
+          Math.max(0, stage.width - scrollbarThickness()) /
+          image.naturalWidth;
+      }
+      scale = widthScale;
+    } else if (mode === "height") {
+      // A horizontal scrollbar shrinks the stage height. Leave room for it so
+      // fit-height does not accidentally introduce a vertical scrollbar too.
+      if (
+        image.naturalWidth * heightScale > stage.width &&
+        !hasDiagramScrollbar(viewport, "horizontal")
+      ) {
+        heightScale =
+          Math.max(0, stage.height - scrollbarThickness()) /
+          image.naturalHeight;
+      }
+      scale = heightScale;
+    } else {
+      scale = Math.min(widthScale, heightScale);
+    }
+    if (!Number.isFinite(scale) || scale <= 0) {
+      return;
+    }
+    diagramFitMode = mode;
+    applyDiagramScale(scale);
+    updateDiagramButtons();
+    viewport.scrollLeft = 0;
+    viewport.scrollTop = 0;
+  }
+
+  function scheduleDiagramRefit() {
+    if (!diagramFitMode || diagramFitFrame) {
+      return;
+    }
+    diagramFitFrame = window.requestAnimationFrame(() => {
+      diagramFitFrame = 0;
+      if (diagramFitMode) {
+        fitDiagram(diagramFitMode);
+      }
+    });
+  }
+
+  function observeDiagram(viewport) {
+    if (!viewport || typeof window.ResizeObserver !== "function") {
+      return;
+    }
+    diagramObserver = new window.ResizeObserver(scheduleDiagramRefit);
+    diagramObserver.observe(viewport);
   }
 
   function initDiagram() {
     const image = diagramImage();
+    const viewport = diagramViewport();
+    const content = document.getElementById("content");
     pendingDiagramAction = null;
+    diagramFitMode = null;
+    if (diagramFitFrame) {
+      window.cancelAnimationFrame(diagramFitFrame);
+      diagramFitFrame = 0;
+    }
+    if (content) {
+      content.classList.toggle("diagram-page", Boolean(image));
+    }
+    if (diagramObserver) {
+      diagramObserver.disconnect();
+      diagramObserver = null;
+    }
     if (!image) {
+      updateDiagramButtons();
       return;
     }
-    if (!image.dataset.scale) {
-      image.dataset.scale = "1";
+    observeDiagram(viewport);
+
+    const settle = (action) => {
+      if (action) {
+        handleDiagramAction(action);
+      } else {
+        fitDiagram("page");
+      }
+    };
+
+    if (image.complete && image.naturalWidth) {
+      settle(null);
+      return;
     }
     // A control clicked before the SVG has decoded would be a silent no-op,
     // because naturalWidth is still 0. Replay the last request once it loads.
@@ -425,9 +589,7 @@
       () => {
         const action = pendingDiagramAction;
         pendingDiagramAction = null;
-        if (action) {
-          handleDiagramAction(action);
-        }
+        settle(action);
       },
       { once: true },
     );
@@ -443,15 +605,27 @@
       return;
     }
     pendingDiagramAction = null;
+    const viewport = diagramViewport();
     if (action === "zoom-in") {
+      diagramFitMode = null;
+      if (viewport) {
+        viewport.dataset.fit = "manual";
+      }
       applyDiagramScale(currentScale() * 1.2);
     } else if (action === "zoom-out") {
+      diagramFitMode = null;
+      if (viewport) {
+        viewport.dataset.fit = "manual";
+      }
       applyDiagramScale(currentScale() / 1.2);
-    } else if (action === "fit") {
-      fitDiagram();
-    } else if (action === "reset") {
-      applyDiagramScale(1);
+    } else if (action === "fit-page") {
+      fitDiagram("page");
+    } else if (action === "fit-width") {
+      fitDiagram("width");
+    } else if (action === "fit-height") {
+      fitDiagram("height");
     }
+    updateDiagramButtons();
   }
 
   /* Fragment navigation ---------------------------------------------------- */
