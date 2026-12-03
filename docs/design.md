@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Implementation-ready |
-| Version | 0.1.1 |
+| Version | 0.2.0 |
 | Target platform | Linux, Python 3.12+ (Ubuntu 24.04+ primary) |
 | Licence | MIT |
 
