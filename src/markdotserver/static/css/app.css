@@ -194,7 +194,6 @@ samp {
 }
 
 .tool-button,
-.panel-action,
 .tab {
   display: inline-flex;
   align-items: center;
@@ -215,7 +214,6 @@ samp {
 }
 
 .tool-button:hover,
-.panel-action:hover,
 .tab:hover {
   border-color: var(--border-strong);
   background: var(--surface-muted);
@@ -223,7 +221,6 @@ samp {
 }
 
 .tool-button:active,
-.panel-action:active,
 .tab:active {
   transform: translateY(1px);
 }
@@ -329,14 +326,6 @@ samp {
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.panel-action {
-  min-height: 1.6rem;
-  padding: 0.12rem 0.42rem;
-  font-size: 0.68rem;
-  letter-spacing: 0.03em;
-  text-transform: none;
 }
 
 .content {

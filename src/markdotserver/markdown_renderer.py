@@ -137,7 +137,6 @@ _RESERVED_HEADING_IDS = frozenset(
         "tab-headings",
         "theme-toggle",
         "toolbar",
-        "tree-refresh",
     }
 )
 

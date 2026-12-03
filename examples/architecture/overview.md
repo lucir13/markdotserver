@@ -49,7 +49,7 @@ The server separates three concerns:
    same document partial.
 
 No component writes to the documentation tree. External edits are visible after a
-refresh because no render cache is used.
+reload because no render cache is used.
 
 ## Next steps
 

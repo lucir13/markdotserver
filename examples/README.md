@@ -70,5 +70,5 @@ examples/
     └── screenshot.png
 ```
 
-The viewer never writes to this directory. Edit any file and refresh the page to see
-the change; refresh the directory tree to see added or removed files.
+The viewer never writes to this directory. Edit any file and use Reload to see the
+change; Reload also rescans the directory tree to show added or removed files.

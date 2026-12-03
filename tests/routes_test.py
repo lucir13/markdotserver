@@ -123,6 +123,36 @@ def test_home_without_default_document_shows_welcome(tmp_path: Path) -> None:
     assert response.status_code == 200
     assert "No default document" in response.text
     assert 'id="directory-tree"' in response.text
+    assert 'href="/reload"' in response.text
+
+
+def test_reload_redirects_to_the_current_document(client: TestClient) -> None:
+    response = get(client, "/reload/docs/guide.md")
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/view/docs/guide.md"
+    assert response.headers["cache-control"] == "no-store"
+
+
+def test_reload_preserves_source_mode(client: TestClient) -> None:
+    response = get(client, "/reload/docs/guide.md?mode=source")
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/view/docs/guide.md?mode=source"
+
+
+def test_reload_home_redirects_to_the_root(client: TestClient) -> None:
+    response = get(client, "/reload")
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/"
+
+
+def test_reload_rejects_an_invalid_mode(client: TestClient) -> None:
+    response = get(client, "/reload/README.md?mode=bogus")
+
+    assert response.status_code == 400
+    assert "invalid view mode" in response.text
 
 
 def test_view_markdown_full_page(client: TestClient) -> None:
@@ -167,6 +197,7 @@ def test_view_graphviz_source_mode(client: TestClient) -> None:
     assert response.status_code == 200
     assert '<pre class="source"' in response.text
     assert "digraph G" in response.text
+    assert 'href="/reload/docs/diagram.dot?mode=source"' in response.text
     assert "Rendered</a>" in response.text
 
 
@@ -577,7 +608,10 @@ def test_full_page_has_interface_chrome(client: TestClient) -> None:
     assert 'id="sidebar-resizer"' in response.text
     assert 'id="theme-toggle"' in response.text
     assert 'id="sidebar-toggle"' in response.text
-    assert 'data-get="/api/tree/html"' in response.text
+    assert 'id="tree-refresh"' not in response.text
+    assert 'href="/reload/docs/guide.md"' in response.text
+    assert ">Reload</a>" in response.text
+    assert 'data-get="/api/tree/html"' not in response.text
 
 
 def test_markdown_source_toggle_uses_fragment_navigation(client: TestClient) -> None:
@@ -844,7 +878,21 @@ def test_tree_refresh_bypasses_the_cache(tmp_path: Path) -> None:
         refreshed = get(client, "/api/tree/html").text
 
     assert "later.md" not in cached, "the TTL cache should still be serving"
-    assert "later.md" in refreshed, "Refresh must rescan"
+    assert "later.md" in refreshed, "the forced rescan must see the new file"
+
+
+def test_reload_invalidates_the_tree_cache(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("# h", encoding="utf-8")
+    config = AppConfig(root=tmp_path, tree_cache_ttl=3600.0)
+    with TestClient(create_app(config, graphviz=FakeGraphviz())) as client:
+        assert "later.md" not in get(client, "/api/tree").text
+        (tmp_path / "later.md").write_text("# later", encoding="utf-8")
+
+        response = get(client, "/reload/README.md")
+        assert response.status_code == 303
+        page = get(client, response.headers["location"])
+
+    assert "later.md" in page.text, "Reload must rescan the tree"
 
 
 def test_directory_index_is_reachable_from_a_markdown_link(

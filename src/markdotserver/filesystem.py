@@ -339,8 +339,8 @@ class Filesystem:
         """Return the complete visible tree below the root.
 
         The result is cached for ``tree_cache_ttl`` seconds because rebuilding it
-        stats every visible file. Pass ``fresh=True`` to force a rescan, which is
-        what the interface's Refresh control does.
+        stats every visible file. Pass ``fresh=True`` to force a rescan, or call
+        :meth:`invalidate_tree_cache` to make the next normal build rescan.
         """
         with self._tree_lock:
             cached = self._tree_cache

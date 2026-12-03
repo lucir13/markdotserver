@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `GET /reload` and `GET /reload/{path}` invalidate the directory-tree cache and
+  redirect to the welcome page or the current document.
+
+### Changed
+
+- The separate sidebar and toolbar refresh controls are consolidated into one toolbar
+  Reload control that performs a full page load, preserves rendered/source mode and
+  refreshes the document, headings and directory tree together.
+
 ## [0.1.1] - 2026-12-01
 
 ### Added

@@ -99,8 +99,10 @@ Heading fragments work as ordinary browser fragments:
 http://127.0.0.1:8000/view/guide.md#installation
 ```
 
-The toolbar provides Refresh, Rendered/Source where applicable, theme switching and
-sidebar controls. Graphviz pages add zoom, fit, reset and download controls.
+The toolbar provides Reload, Rendered/Source where applicable, theme switching and
+sidebar controls. Reload performs a full page load, preserving the current view mode
+and rescanning the directory tree. Graphviz pages add zoom, fit, reset and download
+controls.
 
 ## Navigation behaviour
 
@@ -127,12 +129,13 @@ links that would escape the root are left exactly as written.
 ## External changes
 
 There is no file watcher. Document text is never cached, so editing a file outside the
-server is visible on the next request; refresh the browser page to see the change.
+server is visible on the next request; use the toolbar Reload control or reload the
+browser page to see the change.
 
 The sidebar tree is cached for a couple of seconds, and rendered Graphviz output is
 memoised on the content of its source, so an edited diagram re-renders automatically.
-After adding or removing files, use the toolbar Refresh control: it forces a full
-rescan rather than waiting for the cache to expire.
+After adding or removing files, use the toolbar Reload control: it performs a full
+page load and forces a tree rescan rather than waiting for the cache to expire.
 
 ## SSH port forwarding
 

@@ -103,13 +103,13 @@ Then verify:
 4. Relative links and images work from `architecture/overview.md`.
 5. Embedded Graphviz fences in `README.md` and `markdown_features.md` render.
 6. The Headings tab scrolls and highlights sections.
-7. Source toggle, refresh, theme, sidebar resize and sidebar collapse work.
+7. Source toggle, Reload, theme, sidebar resize and sidebar collapse work.
 8. Zoom, fit, reset and download work on `diagrams/flowchart.dot`.
 9. A direct document URL, bookmark, Back/Forward and a heading deep link work.
 10. A URL that points at a directory, such as `/view/architecture`, shows an index of
     the visible entries instead of an error.
-11. Editing a file outside the server appears after refresh; adding a file appears
-    after refreshing the tree, which bypasses the short-lived tree cache.
+11. Editing a file outside the server appears after Reload; adding a file appears
+    after Reload, which bypasses the short-lived tree cache.
 12. Traversal, hidden, symlink-escape and unsupported-file requests fail safely, and
     every failure is a styled error page rather than a blank response.
 13. The `examples/` tree contains no new or modified files after browsing.
